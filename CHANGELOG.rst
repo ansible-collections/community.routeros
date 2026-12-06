@@ -4,6 +4,20 @@ Community RouterOS Release Notes
 
 .. contents:: Topics
 
+v3.24.1
+=======
+
+Release Summary
+---------------
+
+Bugfix release.
+
+Bugfixes
+--------
+
+- facts - fix parsing of ``print detail`` output in which entry indices are padded with more than one leading space, as reported for RouterOS 7.24.5 and 7.25.2 on a device with 110 interfaces. Such entries were merged into the previous entry, which made the ``interfaces`` subset fail with a ``KeyError`` (https://github.com/ansible-collections/community.routeros/issues/484, https://github.com/ansible-collections/community.routeros/pull/485).
+- facts - remove trailing spaces from default facts such as ``ansible_net_hostname``, ``ansible_net_version``, ``ansible_net_model``, ``ansible_net_arch``, ``ansible_net_uptime``, ``ansible_net_cpu_load``, and ``ansible_net_serialnum`` (https://github.com/ansible-collections/community.routeros/pull/486).
+
 v3.24.0
 =======
 
