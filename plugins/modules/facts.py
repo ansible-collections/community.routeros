@@ -225,39 +225,39 @@ class Default(FactsBase):
             self.facts['serialnum'] = self.parse_serialnum(data)
 
     def parse_hostname(self, data):
-        match = re.search(r'name:\s(.*)\s*$', data, re.M)
+        match = re.search(r'name:\s(.*)$', data, re.M)
         if match:
-            return match.group(1)
+            return match.group(1).rstrip()
 
     def parse_version(self, data):
-        match = re.search(r'version:\s(.*)\s*$', data, re.M)
+        match = re.search(r'version:\s(.*)$', data, re.M)
         if match:
-            return match.group(1)
+            return match.group(1).rstrip()
 
     def parse_model(self, data):
-        match = re.search(r'model:\s(.*)\s*$', data, re.M)
+        match = re.search(r'model:\s(.*)$', data, re.M)
         if match:
-            return match.group(1)
+            return match.group(1).rstrip()
 
     def parse_arch(self, data):
-        match = re.search(r'architecture-name:\s(.*)\s*$', data, re.M)
+        match = re.search(r'architecture-name:\s(.*)$', data, re.M)
         if match:
-            return match.group(1)
+            return match.group(1).rstrip()
 
     def parse_uptime(self, data):
-        match = re.search(r'uptime:\s(.*)\s*$', data, re.M)
+        match = re.search(r'uptime:\s(.*)$', data, re.M)
         if match:
-            return match.group(1)
+            return match.group(1).rstrip()
 
     def parse_cpu_load(self, data):
-        match = re.search(r'cpu-load:\s(.*)\s*$', data, re.M)
+        match = re.search(r'cpu-load:\s(.*)$', data, re.M)
         if match:
-            return match.group(1)
+            return match.group(1).rstrip()
 
     def parse_serialnum(self, data):
-        match = re.search(r'serial-number:\s(.*)\s*$', data, re.M)
+        match = re.search(r'serial-number:\s(.*)$', data, re.M)
         if match:
-            return match.group(1)
+            return match.group(1).rstrip()
 
 
 class Hardware(FactsBase):

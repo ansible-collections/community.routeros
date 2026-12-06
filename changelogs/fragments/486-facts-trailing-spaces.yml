@@ -1,0 +1,2 @@
+bugfixes:
+  - facts - remove trailing spaces from default facts such as ``ansible_net_hostname``, ``ansible_net_version``, ``ansible_net_model``, ``ansible_net_arch``, ``ansible_net_uptime``, ``ansible_net_cpu_load``, and ``ansible_net_serialnum`` (https://github.com/ansible-collections/community.routeros/pull/486).
