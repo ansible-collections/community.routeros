@@ -108,6 +108,67 @@ class TestRouterosFactsModule(TestRouterosModule):
             len(result['ansible_facts']['ansible_net_neighbors']), 4
         )
 
+    @staticmethod
+    def _interface_print_detail(count, index_width):
+        # Build '/interface print detail without-paging' output for count interfaces,
+        # with the index right-aligned to index_width.
+        # Modeled on the report in issue #484 (110 interfaces): RouterOS 7.21.5 printed
+        # the indices 0-9 with one leading space, while 7.24.5 and 7.25.2 printed them
+        # with two leading spaces.
+        lines = ['Flags: D - dynamic, X - disabled, R - running, S - slave']
+        for index in range(count):
+            lines.append('%*d  R  name="ether%d" default-name="ether%d" type="ether" mtu=1500 actual-mtu=1500' % (
+                index_width, index, index + 1, index + 1))
+            lines.append('       mac-address=00:1C:42:36:%02X:%02X last-link-up-time=sep/25/2018 06:30:04' % (
+                index // 256, index % 256))
+            lines.append('       link-downs=0')
+        return '\n'.join(lines) + '\n'
+
+    def _check_interfaces_index_padding(self, index_width):
+        address_print = '\n'.join([
+            'Flags: X - disabled, I - invalid, D - dynamic',
+            ' 0   address=192.168.88.1/24 network=192.168.88.0 interface=ether1',
+            '     actual-interface=ether1',
+        ]) + '\n'
+        self.run_commands.return_value = [
+            self._interface_print_detail(110, index_width),
+            address_print,
+            '',
+            '',
+        ]
+        interfaces = self.module.Interfaces(module=None)
+        interfaces.populate()
+        facts = interfaces.facts
+
+        self.assertEqual(len(facts['interfaces']), 110)
+        for index in range(110):
+            self.assertIn('ether%d' % (index + 1), facts['interfaces'])
+        self.assertEqual(facts['interfaces']['ether1']['mac-address'], '00:1C:42:36:00:00')
+        self.assertEqual(facts['interfaces']['ether10']['mac-address'], '00:1C:42:36:00:09')
+        self.assertEqual(facts['interfaces']['ether110']['mac-address'], '00:1C:42:36:00:6D')
+        self.assertEqual(facts['interfaces']['ether1']['ipv4'], [dict(address='192.168.88.1', subnet='24')])
+        self.assertEqual(facts['all_ipv4_addresses'], ['192.168.88.1'])
+
+    def test_facts_interfaces_index_padding_7_21(self):
+        self._check_interfaces_index_padding(index_width=2)
+
+    def test_facts_interfaces_index_padding_7_24(self):
+        self._check_interfaces_index_padding(index_width=3)
+
+    def test_facts_routing_index_padding_7_24(self):
+        lines = ['Flags: X - disabled, A - active, D - dynamic, C - connect, S - static']
+        for index in range(110):
+            lines.append('%3d A S  dst-address=10.0.%d.0/24 gateway=10.10.66.2 distance=1 scope=30 target-scope=10' % (
+                index, index))
+            lines.append('        routing-mark=main')
+        routing = self.module.Routing(module=None)
+        preprocessed = routing.preprocess('\n'.join(lines) + '\n')
+
+        self.assertEqual(len(preprocessed), 110)
+        for index, line in enumerate(preprocessed):
+            self.assertIn('dst-address=10.0.%d.0/24 ' % index, line)
+            self.assertTrue(line.endswith('routing-mark=main'), line)
+
     def test_facts_interfaces_no_ipv6(self):
         fixture = load_fixture(
             'facts/ipv6_address_print_detail_without-paging_no-ipv6'

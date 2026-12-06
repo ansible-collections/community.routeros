@@ -333,7 +333,7 @@ class Interfaces(FactsBase):
     ]
 
     DETAIL_RE = re.compile(r'([\w\d\-]+)=\"?(\w{3}/\d{2}/\d{4}\s\d{2}:\d{2}:\d{2}|[\w\d\-\.:/]+)')
-    WRAPPED_LINE_RE = re.compile(r'^\s+(?!\d)')
+    WRAPPED_LINE_RE = re.compile(r'^\s+(?!\s*\d)')
 
     def populate(self):
         super(Interfaces, self).populate()
@@ -424,7 +424,7 @@ class Routing(FactsBase):
     ]
 
     DETAIL_RE = re.compile(r'([\w\d\-]+)=\"?(\w{3}/\d{2}/\d{4}\s\d{2}:\d{2}:\d{2}|[\w\d\-\.:/]+)')
-    WRAPPED_LINE_RE = re.compile(r'^\s+(?!\d)')
+    WRAPPED_LINE_RE = re.compile(r'^\s+(?!\s*\d)')
 
     def populate(self):
         super(Routing, self).populate()
