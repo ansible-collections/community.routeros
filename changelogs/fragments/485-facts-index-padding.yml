@@ -1,0 +1,2 @@
+bugfixes:
+  - facts - fix parsing of ``print detail`` output in which entry indices are padded with more than one leading space, as reported for RouterOS 7.24.5 and 7.25.2 on a device with 110 interfaces. Such entries were merged into the previous entry, which made the ``interfaces`` subset fail with a ``KeyError`` (https://github.com/ansible-collections/community.routeros/issues/484, https://github.com/ansible-collections/community.routeros/pull/485).
