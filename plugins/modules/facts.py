@@ -332,7 +332,7 @@ class Interfaces(FactsBase):
         '/ip neighbor print detail without-paging'
     ]
 
-    DETAIL_RE = re.compile(r'([\w\d\-]+)=\"?(\w{3}/\d{2}/\d{4}\s\d{2}:\d{2}:\d{2}|[\w\d\-\.:/]+)')
+    DETAIL_RE = re.compile(r'([\w\d\-]+)=\"?(\w{3}/\d{2}/\d{4}\s\d{2}:\d{2}:\d{2}|(?<=\")[^\"]+(?=\")|[\w\d\-\.:/]+)')
     WRAPPED_LINE_RE = re.compile(r'^\s+(?!\s*\d)')
 
     def populate(self):

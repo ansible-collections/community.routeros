@@ -1,0 +1,19 @@
+Flags: X - disabled, I - invalid, D - dynamic
+ 0   ;;; defconf
+     address=192.168.88.1/24 network=192.168.88.0 interface=ether1
+     actual-interface=ether1
+
+ 1   address=192.168.89.1/24 network=192.168.89.0 interface="ether1 spare"
+     actual-interface="ether1 spare"
+
+ 2   address=10.20.1.1/24 network=10.20.1.0 interface="uplink a"
+     actual-interface="uplink a"
+
+ 3   address=10.20.2.1/24 network=10.20.2.0 interface="uplink b"
+     actual-interface="uplink b"
+
+ 4   address=10.20.0.1/24 network=10.20.0.0 interface="uplink x"
+     actual-interface="uplink x"
+
+ 5   address=10.20.5.1/24 network=10.20.5.0 interface="lab  vlan 10"
+     actual-interface="lab  vlan 10"

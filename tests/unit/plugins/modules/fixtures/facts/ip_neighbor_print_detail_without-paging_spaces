@@ -1,0 +1,7 @@
+ 0 interface="uplink x" address=10.20.0.2 address4=10.20.0.2 mac-address=D4:CA:6D:C6:16:4C identity="router1" platform="MikroTik" version="7.16 (stable)" unpack=none age=59s
+   uptime=3w19h11m36s software-id="1234-1234" board="RBwAPG-5HacT2HnD" interface-name="ether1" system-description="MikroTik RouterOS 7.16 (stable) RBwAPG-5HacT2HnD"
+   system-caps="" system-caps-enabled=""
+
+ 1 interface="uplink a" address=10.20.1.2 address4=10.20.1.2 mac-address=D4:CA:6D:C6:18:2F identity="router2" platform="MikroTik" version="7.16 (stable)" unpack=none age=54s
+   uptime=3w19h11m30s software-id="1234-1234" board="RBwAPG-5HacT2HnD" interface-name="ether1"
+   system-caps="" system-caps-enabled=""
