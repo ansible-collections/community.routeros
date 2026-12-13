@@ -1,0 +1,18 @@
+Flags: X - disabled, E - established
+ 0 E name="core a" instance="core as" remote-address=192.0.2.1
+     remote-as=64496 tcp-md5-key="" nexthop-choice=default multihop=no
+     route-reflect=no hold-time=3m ttl=default in-filter="" out-filter=""
+     address-families=ip update-source=ether1 default-originate=never
+     remove-private-as=no as-override=no passive=no use-bfd=no
+
+ 1 E name="core b" instance="core as" remote-address=192.0.2.2
+     remote-as=64497 tcp-md5-key="" nexthop-choice=default multihop=no
+     route-reflect=yes hold-time=3m ttl=default in-filter="" out-filter=""
+     address-families=ip,ipv6 update-source=ether1 default-originate=never
+     remove-private-as=no as-override=no passive=no use-bfd=no
+
+ 2 E name="edge" instance="core as" remote-address=192.0.2.3
+     remote-as=64498 tcp-md5-key="" nexthop-choice=default multihop=no
+     route-reflect=no hold-time=3m ttl=default in-filter="" out-filter=""
+     address-families=ip update-source=ether2 default-originate=never
+     remove-private-as=no as-override=no passive=no use-bfd=no

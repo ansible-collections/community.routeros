@@ -423,7 +423,7 @@ class Routing(FactsBase):
         '/routing ospf neighbor print detail without-paging'
     ]
 
-    DETAIL_RE = re.compile(r'([\w\d\-]+)=\"?(\w{3}/\d{2}/\d{4}\s\d{2}:\d{2}:\d{2}|[\w\d\-\.:/]+)')
+    DETAIL_RE = re.compile(r'([\w\d\-]+)=\"?(\w{3}/\d{2}/\d{4}\s\d{2}:\d{2}:\d{2}|(?<=\")[^\"]+(?=\")|[\w\d\-\.:/]+)')
     WRAPPED_LINE_RE = re.compile(r'^\s+(?!\s*\d)')
 
     def populate(self):
@@ -470,20 +470,19 @@ class Routing(FactsBase):
                 preprocessed[-1] += line
         return preprocessed
 
+    def parse_value(self, key, data):
+        for (found_key, value) in re.findall(self.DETAIL_RE, data):
+            if found_key == key:
+                return value
+
     def parse_name(self, data):
-        match = re.search(r'name=.(\S+\b)', data, re.M)
-        if match:
-            return match.group(1)
+        return self.parse_value('name', data)
 
     def parse_interface(self, data):
-        match = re.search(r'interface=([\w\d\-]+)', data, re.M)
-        if match:
-            return match.group(1)
+        return self.parse_value('interface', data)
 
     def parse_instance_name(self, data):
-        match = re.search(r'instance=([\w\d\-]+)', data, re.M)
-        if match:
-            return match.group(1)
+        return self.parse_value('instance', data)
 
     def parse_routing_mark(self, data):
         match = re.search(r'routing-mark=([\w\d\-]+)', data, re.M)
