@@ -226,6 +226,79 @@ class TestRouterosFactsModule(TestRouterosModule):
 
         self.assertEqual(result, None)
 
+    def _routing_with_spaces(self):
+        # RouterOS prints a value that contains spaces in double quotes, for example name="core a".
+        self.run_commands.return_value = [
+            load_fixture('facts/routing_bgp_peer_print_detail_without-paging_spaces'),
+            load_fixture('facts/routing_bgp_vpnv4-route_print_detail_without-paging_spaces'),
+            load_fixture('facts/routing_bgp_instance_print_detail_without-paging_spaces'),
+            '',
+            load_fixture('facts/routing_ospf_instance_print_detail_without-paging_spaces'),
+            load_fixture('facts/routing_ospf_neighbor_print_detail_without-paging_spaces'),
+        ]
+        routing = self.module.Routing(module=None)
+        routing.populate()
+        return routing.facts
+
+    def test_facts_routing_spaces_in_bgp_peer_name(self):
+        facts = self._routing_with_spaces()
+
+        self.assertEqual(set(facts['bgp_peer']), set(['core a', 'core b', 'edge']))
+        self.assertEqual(facts['bgp_peer']['core a']['name'], 'core a')
+        self.assertEqual(facts['bgp_peer']['core a']['remote-address'], '192.0.2.1')
+        self.assertEqual(facts['bgp_peer']['core a']['remote-as'], '64496')
+        self.assertEqual(facts['bgp_peer']['core a']['instance'], 'core as')
+        self.assertEqual(facts['bgp_peer']['core b']['name'], 'core b')
+        self.assertEqual(facts['bgp_peer']['core b']['remote-address'], '192.0.2.2')
+        self.assertEqual(facts['bgp_peer']['core b']['remote-as'], '64497')
+        self.assertEqual(facts['bgp_peer']['edge']['remote-address'], '192.0.2.3')
+
+    def test_facts_routing_spaces_in_bgp_instance_name(self):
+        facts = self._routing_with_spaces()
+
+        self.assertEqual(set(facts['bgp_instance']), set(['core as', 'core bs', 'default']))
+        self.assertEqual(facts['bgp_instance']['core as']['name'], 'core as')
+        self.assertEqual(facts['bgp_instance']['core as']['as'], '64496')
+        self.assertEqual(facts['bgp_instance']['core bs']['as'], '64497')
+        self.assertEqual(facts['bgp_instance']['core bs']['client-to-client-reflection'], 'no')
+
+    def test_facts_routing_spaces_in_ospf_instance_name(self):
+        facts = self._routing_with_spaces()
+
+        self.assertEqual(set(facts['ospf_instance']), set(['default', 'ospf lab', 'ospf main']))
+        self.assertEqual(facts['ospf_instance']['ospf main']['name'], 'ospf main')
+        self.assertEqual(facts['ospf_instance']['ospf main']['router-id'], '192.0.2.1')
+        self.assertEqual(facts['ospf_instance']['ospf lab']['router-id'], '192.0.2.2')
+        self.assertEqual(facts['ospf_instance']['ospf lab']['redistribute-connected'], 'as-type-1')
+
+    def test_facts_routing_spaces_in_vpnv4_route_interface(self):
+        facts = self._routing_with_spaces()
+
+        self.assertEqual(set(facts['bgp_vpnv4_route']), set(['bridge1', 'gre core a', 'gre core b']))
+        self.assertEqual(facts['bgp_vpnv4_route']['gre core a']['interface'], 'gre core a')
+        self.assertEqual(facts['bgp_vpnv4_route']['gre core a']['dst-address'], '198.51.100.0/30')
+        self.assertEqual(facts['bgp_vpnv4_route']['gre core b']['dst-address'], '198.51.100.4/30')
+
+    def test_facts_routing_spaces_in_ospf_neighbor_instance(self):
+        facts = self._routing_with_spaces()
+
+        self.assertEqual(set(facts['ospf_neighbor']), set(['ospf lab', 'ospf main']))
+        self.assertEqual(facts['ospf_neighbor']['ospf main']['instance'], 'ospf main')
+        self.assertEqual(facts['ospf_neighbor']['ospf main']['interface'], 'gre core a')
+        self.assertEqual(facts['ospf_neighbor']['ospf main']['address'], '192.0.2.9')
+        self.assertEqual(facts['ospf_neighbor']['ospf lab']['interface'], 'gre core b')
+        self.assertEqual(facts['ospf_neighbor']['ospf lab']['address'], '192.0.2.12')
+
+    def test_facts_routing_key_matches_name(self):
+        # The key of a record is the value of its own name, instance or interface field.
+        routing = self.module.Routing(module=None)
+        self.assertEqual(routing.parse_name('0 name=unquoted instance=main'), 'unquoted')
+        self.assertEqual(routing.parse_name('0 name="peer-" instance=main'), 'peer-')
+        self.assertEqual(routing.parse_name('0 name="" instance=main'), None)
+        self.assertEqual(routing.parse_name('0 instance=main'), None)
+        self.assertEqual(routing.parse_instance_name('0 instance="ospf main" interface=ether1'), 'ospf main')
+        self.assertEqual(routing.parse_interface('0 gateway=192.0.2.1 interface="gre core a"'), 'gre core a')
+
     def test_facts_routing(self):
         with set_module_args(dict(gather_subset='routing')):
             result = self.execute_module()
