@@ -299,6 +299,55 @@ class TestRouterosFactsModule(TestRouterosModule):
         self.assertEqual(routing.parse_instance_name('0 instance="ospf main" interface=ether1'), 'ospf main')
         self.assertEqual(routing.parse_interface('0 gateway=192.0.2.1 interface="gre core a"'), 'gre core a')
 
+    def _populate_interfaces(self, suffix, ipv4=False, ipv6=False):
+        # Run the Interfaces subset on made-up output in which the address
+        # lists name an interface that '/interface print' does not list.
+        self.run_commands.return_value = [
+            load_fixture('facts/interface_print_detail_without-paging_missing-interface'),
+            load_fixture('facts/ip_address_print_detail_without-paging_%s' % suffix) if ipv4 else '',
+            load_fixture('facts/ipv6_address_print_detail_without-paging_%s' % suffix) if ipv6 else '',
+            '',
+        ]
+        interfaces = self.module.Interfaces(module=None)
+        interfaces.populate()
+        return interfaces.facts
+
+    def test_facts_interfaces_ipv4_missing_interface(self):
+        facts = self._populate_interfaces('missing-interface', ipv4=True)
+
+        self.assertEqual(sorted(facts['interfaces']), ['ether1', 'gone1'])
+        self.assertEqual(facts['interfaces']['ether1']['type'], 'ether')
+        self.assertEqual(facts['interfaces']['ether1']['ipv4'], [dict(address='192.0.2.1', subnet='24')])
+        self.assertEqual(facts['interfaces']['gone1'], {
+            'type': 'ansible:mismatch',
+            'ipv4': [dict(address='198.51.100.1', subnet='24')],
+        })
+        self.assertEqual(facts['all_ipv4_addresses'], ['192.0.2.1', '198.51.100.1'])
+        self.assertEqual(facts['all_ipv6_addresses'], [])
+
+    def test_facts_interfaces_ipv6_missing_interface(self):
+        facts = self._populate_interfaces('missing-interface', ipv6=True)
+
+        self.assertEqual(sorted(facts['interfaces']), ['ether1', 'gone1'])
+        self.assertEqual(facts['interfaces']['ether1']['type'], 'ether')
+        self.assertEqual(facts['interfaces']['ether1']['ipv6'], [dict(address='2001:db8::1', subnet='64')])
+        self.assertEqual(facts['interfaces']['gone1'], {
+            'type': 'ansible:mismatch',
+            'ipv6': [dict(address='2001:db8:1::1', subnet='64')],
+        })
+        self.assertEqual(facts['all_ipv6_addresses'], ['2001:db8::1', '2001:db8:1::1'])
+        self.assertEqual(facts['all_ipv4_addresses'], [])
+
+    def test_facts_interfaces_ipv4_removed_interface_is_skipped(self):
+        # An address on a removed interface is printed with a '*<id>' interface
+        # value, which DETAIL_RE does not match, so the address is skipped.
+        # This passes with and without the fix for missing interfaces.
+        facts = self._populate_interfaces('removed-interface', ipv4=True)
+
+        self.assertEqual(sorted(facts['interfaces']), ['ether1'])
+        self.assertEqual(facts['interfaces']['ether1']['ipv4'], [dict(address='192.0.2.1', subnet='24')])
+        self.assertEqual(facts['all_ipv4_addresses'], ['192.0.2.1'])
+
     def test_facts_routing(self):
         with set_module_args(dict(gather_subset='routing')):
             result = self.execute_module()
