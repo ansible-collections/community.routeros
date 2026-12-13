@@ -169,6 +169,53 @@ class TestRouterosFactsModule(TestRouterosModule):
             self.assertIn('dst-address=10.0.%d.0/24 ' % index, line)
             self.assertTrue(line.endswith('routing-mark=main'), line)
 
+    def _interfaces_with_spaces(self):
+        # RouterOS prints a value that contains spaces in double quotes, for example name="uplink a".
+        self.run_commands.return_value = [
+            load_fixture('facts/interface_print_detail_without-paging_spaces'),
+            load_fixture('facts/ip_address_print_detail_without-paging_spaces'),
+            '',
+            load_fixture('facts/ip_neighbor_print_detail_without-paging_spaces'),
+        ]
+        interfaces = self.module.Interfaces(module=None)
+        interfaces.populate()
+        return interfaces.facts
+
+    def test_facts_interfaces_spaces_in_name(self):
+        facts = self._interfaces_with_spaces()
+
+        self.assertEqual(
+            sorted(facts['interfaces']),
+            ['ether1', 'ether1 spare', 'lab  vlan 10', 'uplink a', 'uplink b', 'uplink x'],
+        )
+        self.assertEqual(facts['interfaces']['uplink x']['name'], 'uplink x')
+        self.assertEqual(facts['interfaces']['uplink x']['default-name'], 'ether5')
+        self.assertEqual(facts['interfaces']['uplink a']['mac-address'], '00:1C:42:36:52:92')
+        self.assertEqual(facts['interfaces']['uplink b']['mac-address'], '00:1C:42:36:52:93')
+        self.assertEqual(facts['interfaces']['ether1']['mac-address'], '00:1C:42:36:52:90')
+        self.assertEqual(facts['interfaces']['ether1 spare']['mac-address'], '00:1C:42:36:52:91')
+
+    def test_facts_interfaces_spaces_in_name_addresses(self):
+        facts = self._interfaces_with_spaces()
+
+        self.assertEqual(facts['interfaces']['ether1']['ipv4'], [dict(address='192.168.88.1', subnet='24')])
+        self.assertEqual(facts['interfaces']['ether1 spare']['ipv4'], [dict(address='192.168.89.1', subnet='24')])
+        self.assertEqual(facts['interfaces']['uplink a']['ipv4'], [dict(address='10.20.1.1', subnet='24')])
+        self.assertEqual(facts['interfaces']['uplink b']['ipv4'], [dict(address='10.20.2.1', subnet='24')])
+        self.assertEqual(facts['interfaces']['uplink x']['ipv4'], [dict(address='10.20.0.1', subnet='24')])
+        self.assertEqual(facts['interfaces']['lab  vlan 10']['ipv4'], [dict(address='10.20.5.1', subnet='24')])
+        self.assertEqual(
+            facts['all_ipv4_addresses'],
+            ['192.168.88.1', '192.168.89.1', '10.20.1.1', '10.20.2.1', '10.20.0.1', '10.20.5.1'],
+        )
+
+    def test_facts_interfaces_spaces_in_name_neighbors(self):
+        facts = self._interfaces_with_spaces()
+
+        self.assertEqual([neighbor['interface'] for neighbor in facts['neighbors']], ['uplink x', 'uplink a'])
+        self.assertEqual(facts['neighbors'][0]['identity'], 'router1')
+        self.assertEqual(facts['neighbors'][0]['version'], '7.16 (stable)')
+
     def test_facts_interfaces_no_ipv6(self):
         fixture = load_fixture(
             'facts/ipv6_address_print_detail_without-paging_no-ipv6'
