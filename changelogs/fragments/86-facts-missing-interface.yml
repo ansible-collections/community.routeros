@@ -1,0 +1,2 @@
+bugfixes:
+  - facts - the ``interfaces`` subset no longer fails with a ``KeyError`` when the IPv4 or IPv6 address list names an interface that is not in the interface list. Such an interface is now reported with a synthetic ``type`` of ``ansible:mismatch``, like ``api_facts`` does (https://github.com/ansible-collections/community.routeros/issues/86).

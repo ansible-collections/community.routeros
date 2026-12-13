@@ -1,0 +1,6 @@
+Flags: X - disabled, I - invalid, D - dynamic
+ 0   address=192.0.2.1/24 network=192.0.2.0 interface=ether1
+     actual-interface=ether1
+
+ 1   address=198.51.100.1/24 network=198.51.100.0 interface=gone1
+     actual-interface=gone1
