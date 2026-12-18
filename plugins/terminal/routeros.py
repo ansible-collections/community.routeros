@@ -33,7 +33,7 @@ class TerminalModule(TerminalBase):
         re.compile(br"\x1b<"),
         re.compile(
             br"((\[[\w\-\.]+\@)|(\r\<(([\w\-\.]*\@)|)))"
-            br"[\w\s\-\.\/]+\] ?(<SAFE)?> ?$"),
+            br"[^\]]+\] ?(<SAFE)?> ?$"),
         re.compile(br"Please press \"Enter\" to continue!"),
         re.compile(br"Do you want to see the software license\? \[Y\/n\]: ?"),
     ]
