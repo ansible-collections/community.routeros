@@ -2,26 +2,6 @@
 # GNU General Public License v3.0+ (see LICENSES/GPL-3.0-or-later.txt or https://www.gnu.org/licenses/gpl-3.0.txt)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""
-Prompt table for the RouterOS terminal plugin.
-
-Every entry is a byte string that is searched with each of the patterns in
-``TerminalModule.terminal_stdout_re``. network_cli keeps reading until one of them matches,
-so the test asserts whether any of them matches, not which one.
-
-This tests the regular expressions only. It does not test network_cli's buffering,
-windowing or ANSI stripping.
-
-Most prompts are written down from issue reports and pull request descriptions.
-These rows are the final prompt that RouterOS 7.21.5, 7.24.6 and 7.25.2 (CHR) printed
-after the system identity was set to the value in the row: ``ordinary``,
-``identity-with-parentheses``, ``identity-with-comma``, ``identity-with-colon``,
-``identity-with-hash``, ``identity-with-plus``, ``identity-with-apostrophe``,
-``identity-with-non-ascii-escaped``, ``identity-with-dots-captured`` and
-``identity-long-captured``. RouterOS prints the non-ASCII identity as the literal text
-``\\C3\\A4``, not as UTF-8 bytes.
-"""
-
 from __future__ import absolute_import, division, print_function
 __metaclass__ = type
 
@@ -29,6 +9,24 @@ import pytest
 
 from ansible_collections.community.routeros.plugins.terminal.routeros import TerminalModule
 
+
+# Prompt table for the RouterOS terminal plugin.
+#
+# Every entry is a byte string that is searched with each of the patterns in
+# ``TerminalModule.terminal_stdout_re``. network_cli keeps reading until one of them matches,
+# so the test asserts whether any of them matches, not which one.
+#
+# This tests the regular expressions only. It does not test network_cli's buffering,
+# windowing or ANSI stripping.
+#
+# Most prompts are written down from issue reports and pull request descriptions.
+# These rows are the final prompt that RouterOS 7.21.5, 7.24.6 and 7.25.2 (CHR) printed
+# after the system identity was set to the value in the row: ``ordinary``,
+# ``identity-with-parentheses``, ``identity-with-comma``, ``identity-with-colon``,
+# ``identity-with-hash``, ``identity-with-plus``, ``identity-with-apostrophe``,
+# ``identity-with-non-ascii-escaped``, ``identity-with-dots-captured`` and
+# ``identity-long-captured``. RouterOS prints the non-ASCII identity as the literal text
+# ``\C3\A4``, not as UTF-8 bytes.
 
 # Prompts that must be recognized.
 MATCHING_PROMPTS = [
@@ -76,6 +74,13 @@ MATCHING_PROMPTS = [
     (b'[admin@sw1\t\track1] > ', 'identity-with-tabs'),
 ]
 
+
+@pytest.mark.parametrize('prompt', [entry[0] for entry in MATCHING_PROMPTS], ids=[entry[1] for entry in MATCHING_PROMPTS])
+def test_prompt_matches(prompt):
+    assert any(regex.search(prompt) for regex in TerminalModule.terminal_stdout_re), (
+        'Expected one of terminal_stdout_re to match %r' % (prompt, ))
+
+
 # Byte strings that must not be recognized as a prompt.
 NON_MATCHING_PROMPTS = [
     # Examples from pull request #386
@@ -98,12 +103,6 @@ NON_MATCHING_PROMPTS = [
     # An identity containing ']' is not supported
     (b'[admin@sw1]x] > ', 'identity-with-closing-bracket'),
 ]
-
-
-@pytest.mark.parametrize('prompt', [entry[0] for entry in MATCHING_PROMPTS], ids=[entry[1] for entry in MATCHING_PROMPTS])
-def test_prompt_matches(prompt):
-    assert any(regex.search(prompt) for regex in TerminalModule.terminal_stdout_re), (
-        'Expected one of terminal_stdout_re to match %r' % (prompt, ))
 
 
 @pytest.mark.parametrize('prompt', [entry[0] for entry in NON_MATCHING_PROMPTS], ids=[entry[1] for entry in NON_MATCHING_PROMPTS])
