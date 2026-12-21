@@ -1,0 +1,3 @@
+bugfixes:
+  - "quote_argument, quote_argument_value, join filter plugins - also escape single quotes, round brackets, open square and curly brackets, and backtick (https://github.com/ansible-collections/community.routeros/pull/494)."
+  - "quote_argument, quote_argument_value, join filter plugins - do not escape space to an backslash-underscore escape sequence (https://github.com/ansible-collections/community.routeros/pull/494)."

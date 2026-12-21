@@ -166,7 +166,7 @@ def test_convert_list_to_dictionary_errors(list, kwargs, message):
 
 
 TEST_JOIN_ROUTEROS_COMMAND = [
-    (['a=b', 'c=d=e', 'e=', 'f', 'g=h i j', 'h="h"'], r'a=b c="d=e" e="" f g="h\_i\_j" h="\"h\""'),
+    (['a=b', 'c=d=e', 'e=', 'f', 'g=h i j', 'h="h"', 'i=['], r'a=b c="d=e" e="" f g="h i j" h="\"h\"" i="["'),
 ]
 
 
@@ -181,8 +181,8 @@ TEST_QUOTE_ROUTEROS_ARGUMENT = [
     (r'', r''),
     (r'a', r'a'),
     (r'a=b', r'a=b'),
-    (r'a=b c', r'a="b\_c"'),
-    (r'a="b c"', r'a="\"b\_c\""'),
+    (r'a=b c', r'a="b c"'),
+    (r'a="b c"', r'a="\"b c\""'),
     (r"a='b", "a=\"'b\""),
     (r"a=b'", "a=\"b'\""),
     (r'a=""', r'a="\"\""'),
@@ -213,12 +213,12 @@ def test_quote_routeros_argument_errors(argument, message):
 TEST_QUOTE_ROUTEROS_ARGUMENT_VALUE = [
     (r'', r'""'),
     (r";", r'";"'),
-    (r" ", r'"\_"'),
+    (r" ", r'" "'),
     (r"=", r'"="'),
     (r'a', r'a'),
     (r'a=b', r'"a=b"'),
-    (r'b c', r'"b\_c"'),
-    (r'"b c"', r'"\"b\_c\""'),
+    (r'b c', r'"b c"'),
+    (r'"b c"', r'"\"b c\""'),
     ("'b", "\"'b\""),
     ("b'", "\"b'\""),
     ('"', r'"\""'),
@@ -226,7 +226,7 @@ TEST_QUOTE_ROUTEROS_ARGUMENT_VALUE = [
     ('?', r'"\?"'),
     ('$', r'"\$"'),
     ('_', r'_'),
-    (' ', r'"\_"'),
+    (' ', r'" "'),
     ('\a', r'"\a"'),
     ('\b', r'"\b"'),
     # (to_native(b'\xff'), r'"\f"'),
@@ -236,6 +236,12 @@ TEST_QUOTE_ROUTEROS_ARGUMENT_VALUE = [
     ('\v', r'"\v"'),
     ('\x01', r'"\01"'),
     ('\x1f', r'"\1F"'),
+    ("'", '"\'"'),
+    ('(', '"("'),
+    (')', '")"'),
+    ('[', '"["'),
+    ('{', '"{"'),
+    ('`', '"`"'),
 ]
 
 
