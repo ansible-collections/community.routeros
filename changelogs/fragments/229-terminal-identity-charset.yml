@@ -1,0 +1,2 @@
+bugfixes:
+  - routeros terminal plugin - fix ``terminal_stdout_re`` pattern to accept system identities that contain characters such as parentheses or commas when connecting to RouterOS through SSH. Before, such identities could cause a command timeout after login (https://github.com/ansible-collections/community.routeros/issues/229, https://github.com/ansible-collections/community.routeros/pull/491).
