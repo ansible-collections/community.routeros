@@ -153,7 +153,7 @@ def quote_routeros_argument_value(argument):
     while index < length:
         letter = argument[index:index + 1]
         index += 1
-        if letter in ESCAPE_SEQUENCE_REVERSED:
+        if letter in ESCAPE_SEQUENCE_REVERSED and letter != b' ':
             result.append(b'\\%s' % ESCAPE_SEQUENCE_REVERSED[letter])
             quote = True
             continue
@@ -164,7 +164,7 @@ def quote_routeros_argument_value(argument):
             result.append(b'\\%s%s' % (ESCAPE_DIGITS[v2:v2 + 1], ESCAPE_DIGITS[v1:v1 + 1]))
             quote = True
             continue
-        elif letter in (b' ', b'=', b';', b"'"):
+        elif letter in (b' ', b'=', b';', b"'", b'(', b')', b'[', b'{', b'`'):
             quote = True
         result.append(letter)
     argument = to_native(b''.join(result))
