@@ -10213,19 +10213,21 @@ PATHS = {
         unversioned=VersionedAPIData(
             fully_understood=True,
             versioned_fields=[
+                ([('7.23', '>=')], 'ip-port', KeyInfo(default=0)),
+                ([('7.23', '<')], 'tcp-port', KeyInfo(default=0)),
+                ([('7.23', '>=')], 'remote-addresses', KeyInfo(default='0.0.0.0/0')),
+                ([('7.23', '<')], 'allowed-addresses', KeyInfo(default='0.0.0.0/0')),
                 ([('7.21', '>=')], 'comment', KeyInfo()),
                 # ([('7.15', '>=')], 'copy-from', KeyInfo(write_only=True)),
                 ([('7.15', '>=')], 'local-address', KeyInfo()),
                 ([('7.15', '>=')], 'numbers', KeyInfo(read_only=True)),
             ],
             fields={
-                'allowed-addresses': KeyInfo(default='0.0.0.0/0'),
                 'channel': KeyInfo(default=0),
                 'disabled': KeyInfo(default=False),
                 'log-file': KeyInfo(default=''),
                 'port': KeyInfo(required=True),
                 'protocol': KeyInfo(default='rfc2217'),
-                'tcp-port': KeyInfo(default=0),
             },
         ),
     ),
