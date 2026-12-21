@@ -1,0 +1,15 @@
+Flags: * - default, X - disabled
+ 0 *  name="default" as=65530 router-id=0.0.0.0 redistribute-connected=no
+      redistribute-static=no redistribute-rip=no redistribute-ospf=no
+      redistribute-other-bgp=no out-filter="" client-to-client-reflection=yes
+      ignore-as-path-len=no routing-table=""
+
+ 1    name="core as" as=64496 router-id=192.0.2.254 redistribute-connected=no
+      redistribute-static=no redistribute-rip=no redistribute-ospf=no
+      redistribute-other-bgp=no out-filter="" client-to-client-reflection=yes
+      ignore-as-path-len=no routing-table=""
+
+ 2    name="core bs" as=64497 router-id=192.0.2.253 redistribute-connected=no
+      redistribute-static=no redistribute-rip=no redistribute-ospf=no
+      redistribute-other-bgp=no out-filter="" client-to-client-reflection=no
+      ignore-as-path-len=no routing-table=""

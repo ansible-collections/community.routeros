@@ -1,0 +1,11 @@
+Flags: L - label-present
+ 0 L route-distinguisher=64496:1 dst-address=198.51.100.0/30 gateway=192.0.2.1
+     interface="gre core a" in-label=6136 out-label=6136 bgp-local-pref=100
+     bgp-origin=incomplete bgp-ext-communities="RT:64496:1"
+
+ 1 L route-distinguisher=64496:2 dst-address=198.51.100.4/30 gateway=192.0.2.2
+     interface="gre core b" in-label=6137 out-label=6137 bgp-local-pref=100
+     bgp-origin=incomplete bgp-ext-communities="RT:64496:2"
+
+ 2 L route-distinguisher=64496:3 dst-address=198.51.100.8/30 interface=bridge1
+     in-label=1790 bgp-ext-communities="RT:64496:3"
