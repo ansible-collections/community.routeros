@@ -1338,7 +1338,7 @@ def sync_with_primary_keys(module, api, path, path_info, restrict_data):
             try:
                 entry['.id'] = api_path.add(**prepare_for_add(entry, path_info))
                 # Store ID for primary keys
-                pks = tuple(entry[primary_key] for primary_key in primary_keys)
+                pks = tuple(value_to_str(entry[primary_key]) for primary_key in primary_keys)
                 id_by_key[pks] = entry['.id']
             except (LibRouterosError, UnicodeEncodeError) as e:
                 module.fail_json(

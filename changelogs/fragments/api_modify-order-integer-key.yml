@@ -1,0 +1,2 @@
+bugfixes:
+  - "api_modify - fix crash with ``ensure_order=true`` when a new entry whose primary key value is not a string, such as ``name: 10``, has to be moved. The entry was created, but not moved (https://github.com/ansible-collections/community.routeros/pull/496)."
