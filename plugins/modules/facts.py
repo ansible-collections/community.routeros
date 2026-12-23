@@ -369,6 +369,8 @@ class Interfaces(FactsBase):
     def populate_addresses(self, data, family):
         for value in data:
             key = value['interface']
+            if key not in self.facts['interfaces']:
+                self.facts['interfaces'][key] = {"type": "ansible:mismatch"}
             if family not in self.facts['interfaces'][key]:
                 self.facts['interfaces'][key][family] = list()
             addr, subnet = value['address'].split("/")
