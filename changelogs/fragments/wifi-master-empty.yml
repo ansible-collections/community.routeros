@@ -1,0 +1,2 @@
+minor_changes:
+  - api_info, api_modify - set default of ``master-interface`` under ``interface wifi`` and ``interface wireless`` to the empty string (https://github.com/ansible-collections/community.routeros/pull/495).
