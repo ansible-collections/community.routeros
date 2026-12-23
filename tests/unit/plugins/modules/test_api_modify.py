@@ -1844,6 +1844,33 @@ class TestRouterosApiModifyModule(ModuleTestCase):
         ])
 
     @patch('ansible_collections.community.routeros.plugins.modules.api_modify.compose_api_path',
+           new=create_fake_path(('queue', 'simple'), [{'.id': '*1', 'name': '20', 'target': '192.168.20.0/24'}]))
+    def test_sync_primary_key_create_reorder_integer_key(self):
+        with self.assertRaises(AnsibleExitJson) as exc:
+            args = self.config_module_args.copy()
+            args.update({
+                'path': 'queue simple',
+                'data': [
+                    {
+                        'name': 10,
+                        'target': '192.168.10.0/24',
+                    },
+                    {
+                        'name': 20,
+                        'target': '192.168.20.0/24',
+                    },
+                ],
+                'handle_absent_entries': 'remove',
+                'ensure_order': True,
+            })
+            with set_module_args(args):
+                self.module.main()
+
+        result = exc.exception.args[0]
+        self.assertEqual(result['changed'], True)
+        self.assertEqual([entry['.id'] for entry in result['new_data']], ['*NEW1', '*1'])
+
+    @patch('ansible_collections.community.routeros.plugins.modules.api_modify.compose_api_path',
            new=create_fake_path(('ip', 'address'), START_IP_ADDRESS, read_only=True))
     def test_sync_primary_key_cru_reorder_check(self):
         with self.assertRaises(AnsibleExitJson) as exc:
