@@ -153,3 +153,22 @@ def apply_value_sanitizer(key_info, value, key_name, warn=None):
         )
 
     return sanitized
+
+
+def read_api_path(api_path, path_info, unfiltered=False):
+    if not path_info.broken_api:
+        return list(api_path)
+    if not unfiltered:
+        keys = set(k for k, field_info in path_info.fields.items() if not field_info.write_only)
+        keys.add('dynamic')
+        keys.add('builtin')
+        if not path_info.single_value:
+            keys.add('.id')
+        return list(api_path.select(*sorted(keys)))
+    entries = list(api_path)
+    keys = set()
+    for entry in entries:
+        keys.update(entry.keys())
+    if not keys:
+        return entries
+    return list(api_path.select(*sorted(keys)))
