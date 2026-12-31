@@ -682,6 +682,7 @@ from ansible_collections.community.routeros.plugins.module_utils._api_data impor
 )
 
 from ansible_collections.community.routeros.plugins.module_utils._api_helper import (
+    read_api_path,
     restrict_argument_spec,
     restrict_entry_accepted,
     validate_and_prepare_restrict,
@@ -760,7 +761,7 @@ def main():
 
         result = []
         unfiltered = module.params['unfiltered']
-        for entry in api_path:
+        for entry in read_api_path(api_path, path_info, unfiltered=unfiltered):
             if not include_dynamic:
                 if entry.get('dynamic', False):
                     continue
