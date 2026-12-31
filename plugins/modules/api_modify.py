@@ -717,6 +717,7 @@ from ansible_collections.community.routeros.plugins.module_utils._api_data impor
 
 from ansible_collections.community.routeros.plugins.module_utils._api_helper import (
     apply_value_sanitizer,
+    read_api_path,
     restrict_argument_spec,
     restrict_entry_accepted,
     validate_and_prepare_restrict,
@@ -981,7 +982,7 @@ def remove_dynamic(entries):
 
 
 def get_api_data(api_path, path_info):
-    entries = list(api_path)
+    entries = read_api_path(api_path, path_info)
     for entry in entries:
         for k, field_info in path_info.fields.items():
             if field_info.absent_value is not None and k not in entry:
