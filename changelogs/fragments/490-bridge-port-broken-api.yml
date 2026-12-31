@@ -1,0 +1,7 @@
+---
+bugfixes:
+  - >-
+    api_modify, api_info - use ``.proplist`` queries via ``select()`` for paths
+    marked ``broken_api`` (such as ``interface bridge port``) so duplicate
+    RouterOS attributes do not overwrite values
+    (https://github.com/ansible-collections/community.routeros/issues/490).
