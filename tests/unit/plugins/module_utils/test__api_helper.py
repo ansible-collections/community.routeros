@@ -13,7 +13,9 @@ import sys
 import pytest
 
 from ansible_collections.community.routeros.plugins.module_utils._api_data import (
+    KeyInfo,
     PATHS,
+    VersionedAPIData,
 )
 
 from ansible_collections.community.routeros.plugins.module_utils._api_helper import (
@@ -21,6 +23,7 @@ from ansible_collections.community.routeros.plugins.module_utils._api_helper imp
     _test_rule_except_invert,
     validate_and_prepare_restrict,
     restrict_entry_accepted,
+    read_api_path,
 )
 
 
@@ -385,3 +388,102 @@ def test_restrict_entry_accepted(entry, restrict_data, expected):
     result = restrict_entry_accepted(entry, TEST_PATH, restrict_data)
     print(repr(result))
     assert result == expected
+
+
+class _RecordingAPIPath(object):
+    def __init__(self, iter_entries, select_entries=None):
+        self._iter_entries = iter_entries
+        self._select_entries = select_entries if select_entries is not None else iter_entries
+        self.iter_calls = 0
+        self.select_calls = []
+
+    def __iter__(self):
+        self.iter_calls += 1
+        return iter([entry.copy() for entry in self._iter_entries])
+
+    def select(self, *keys):
+        self.select_calls.append(keys)
+        key_set = set(keys)
+        return iter([
+            dict((k, v) for k, v in entry.items() if k in key_set)
+            for entry in self._select_entries
+        ])
+
+
+def test_read_api_path_normal():
+    path_info = VersionedAPIData(fields={'name': KeyInfo()})
+    api_path = _RecordingAPIPath([{'name': 'a', '.id': '*1'}])
+
+    result = read_api_path(api_path, path_info)
+    assert result == [{'name': 'a', '.id': '*1'}]
+    assert api_path.iter_calls == 1
+    assert api_path.select_calls == []
+
+
+def test_read_api_path_broken_known_keys():
+    path_info = VersionedAPIData(
+        fields={
+            'interface': KeyInfo(),
+            'multicast-router': KeyInfo(default='temporary-query'),
+            'secret': KeyInfo(write_only=True),
+        },
+        broken_api=True,
+    )
+    api_path = _RecordingAPIPath(
+        iter_entries=[{'.id': '*1', 'interface': 'ether2', 'multicast-router': False}],
+        select_entries=[{'.id': '*1', 'interface': 'ether2', 'multicast-router': 'temporary-query'}],
+    )
+
+    result = read_api_path(api_path, path_info, unfiltered=False)
+    assert result == [{'.id': '*1', 'interface': 'ether2', 'multicast-router': 'temporary-query'}]
+    assert api_path.iter_calls == 0
+    assert api_path.select_calls == [('.id', 'builtin', 'dynamic', 'interface', 'multicast-router')]
+
+
+def test_read_api_path_broken_single_value_omits_id():
+    path_info = VersionedAPIData(
+        single_value=True,
+        fields={'enabled': KeyInfo(default=False)},
+        broken_api=True,
+    )
+    api_path = _RecordingAPIPath(
+        iter_entries=[{'enabled': True}],
+        select_entries=[{'enabled': True}],
+    )
+
+    result = read_api_path(api_path, path_info, unfiltered=False)
+    assert result == [{'enabled': True}]
+    assert api_path.iter_calls == 0
+    assert api_path.select_calls == [('builtin', 'dynamic', 'enabled')]
+
+
+def test_read_api_path_broken_unfiltered_two_pass():
+    path_info = VersionedAPIData(
+        fields={
+            'interface': KeyInfo(),
+            'multicast-router': KeyInfo(default='temporary-query'),
+        },
+        broken_api=True,
+    )
+    api_path = _RecordingAPIPath(
+        iter_entries=[{'.id': '*1', 'interface': 'ether2', 'multicast-router': False, 'extra-field': 'val'}],
+        select_entries=[{'.id': '*1', 'interface': 'ether2', 'multicast-router': 'temporary-query', 'extra-field': 'val'}],
+    )
+
+    result = read_api_path(api_path, path_info, unfiltered=True)
+    assert result == [{'.id': '*1', 'interface': 'ether2', 'multicast-router': 'temporary-query', 'extra-field': 'val'}]
+    assert api_path.iter_calls == 1
+    assert api_path.select_calls == [('.id', 'extra-field', 'interface', 'multicast-router')]
+
+
+def test_read_api_path_broken_unfiltered_empty():
+    path_info = VersionedAPIData(
+        fields={'interface': KeyInfo()},
+        broken_api=True,
+    )
+    api_path = _RecordingAPIPath(iter_entries=[])
+
+    result = read_api_path(api_path, path_info, unfiltered=True)
+    assert result == []
+    assert api_path.iter_calls == 1
+    assert api_path.select_calls == []
