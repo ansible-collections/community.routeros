@@ -208,7 +208,8 @@ class VersionedAPIData(object):
                  fully_understood=False,
                  fixed_entries=False,
                  fields=None,
-                 versioned_fields=None):
+                 versioned_fields=None,
+                 broken_api=False):
         if sum([primary_keys is not None, stratify_keys is not None, has_identifier, single_value, unknown_mechanism]) > 1:
             raise ValueError('primary_keys, stratify_keys, has_identifier, single_value, and unknown_mechanism are mutually exclusive')
         if unknown_mechanism and fully_understood:
@@ -219,6 +220,7 @@ class VersionedAPIData(object):
         self.mutually_exclusive = mutually_exclusive or []
         self.has_identifier = has_identifier
         self.modify_not_supported = modify_not_supported
+        self.broken_api = broken_api
         self.single_value = single_value
         self.unknown_mechanism = unknown_mechanism
         self.fully_understood = fully_understood
@@ -292,6 +294,7 @@ class VersionedAPIData(object):
             fixed_entries=self.fixed_entries,
             fields=fields,
             modify_not_supported=self.modify_not_supported,
+            broken_api=self.broken_api,
         )
 
 
@@ -2140,6 +2143,7 @@ PATHS = {
     ('interface', 'bridge', 'port'): APIData(
         unversioned=VersionedAPIData(
             fully_understood=True,
+            broken_api=True,
             primary_keys=('interface',),
             versioned_fields=[
                 # ([('7.15', '>=')], 'copy-from', KeyInfo(write_only=True)),
