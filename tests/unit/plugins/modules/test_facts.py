@@ -338,6 +338,14 @@ class TestRouterosFactsModule(TestRouterosModule):
         self.assertEqual(facts['all_ipv6_addresses'], ['2001:db8::1', '2001:db8:1::1'])
         self.assertEqual(facts['all_ipv4_addresses'], [])
 
+    def test_facts_unquoted_list_and_zone(self):
+        line = ' 0 interface=ether1,bridge1 address=fe80::1%ether1 identity="core a"'
+        expected = {'interface': 'ether1,bridge1', 'address': 'fe80::1%ether1', 'identity': 'core a'}
+        for subset in (self.module.Interfaces, self.module.Routing):
+            self.assertEqual(dict(subset.DETAIL_RE.findall(line)), expected)
+            # '*<id>' is a removed interface and is not matched
+            self.assertEqual(subset.DETAIL_RE.findall('gateway=ether1,*2E'), [('gateway', 'ether1')])
+
     def test_facts_interfaces_ipv4_removed_interface_is_skipped(self):
         # An address on a removed interface is printed with a '*<id>' interface
         # value, which DETAIL_RE does not match, so the address is skipped.
@@ -379,7 +387,7 @@ class TestRouterosFactsModule(TestRouterosModule):
             result['ansible_facts']['ansible_net_bgp_peer']['iBGP_BRAS.TYRMA']['ttl'], ['default']
         )
         self.assertIn(
-            result['ansible_facts']['ansible_net_bgp_peer']['iBGP_BRAS.TYRMA']['address-families'], ['ip']
+            result['ansible_facts']['ansible_net_bgp_peer']['iBGP_BRAS.TYRMA']['address-families'], ['ip,l2vpn,vpnv4']
         )
         self.assertIn(
             result['ansible_facts']['ansible_net_bgp_peer']['iBGP_BRAS.TYRMA']['update-source'], ['LAN_KHV']
