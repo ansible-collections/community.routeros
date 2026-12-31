@@ -158,7 +158,7 @@ def massage_expected_result_data(values, path, keep_all=False, remove_dynamic=Fa
 
 
 class Path(object):
-    def __init__(self, path, initial_values, read_only=False):
+    def __init__(self, path, initial_values, read_only=False, unfiltered_overrides=None):
         self._path = path
         versioned_path_info = PATHS[path]
         versioned_path_info.provide_version(FAKE_ROS_VERSION)
@@ -168,6 +168,7 @@ class Path(object):
             _normalize_entry(entry, self._path_info)
         self._new_id_counter = 0
         self._read_only = read_only
+        self._unfiltered_overrides = unfiltered_overrides or {}
 
     def _sanitize(self, entry):
         entry = entry.copy()
@@ -178,7 +179,21 @@ class Path(object):
         return entry
 
     def __iter__(self):
-        return [self._sanitize(entry) for entry in self._values].__iter__()
+        result = []
+        for entry in self._values:
+            sanitized = self._sanitize(entry)
+            if self._unfiltered_overrides:
+                sanitized.update(self._unfiltered_overrides)
+            result.append(sanitized)
+        return result.__iter__()
+
+    def select(self, *keys):
+        key_set = set(keys)
+        result = []
+        for entry in self._values:
+            sanitized = self._sanitize(entry)
+            result.append(dict((k, v) for k, v in sanitized.items() if k in key_set))
+        return result.__iter__()
 
     def _find_id(self, id, required=False):
         for index, entry in enumerate(self._values):
@@ -266,11 +281,11 @@ class Path(object):
         self._values.insert(dest_index, entry)
 
 
-def create_fake_path(path, initial_values, read_only=False):
+def create_fake_path(path, initial_values, read_only=False, unfiltered_overrides=None):
     def create(api, called_path):
         called_path = tuple(called_path)
         if path != called_path:
             raise AssertionError('Expected {path}, got {called_path}'.format(path=path, called_path=called_path))
-        return Path(path, initial_values, read_only=read_only)
+        return Path(path, initial_values, read_only=read_only, unfiltered_overrides=unfiltered_overrides)
 
     return create
