@@ -981,6 +981,7 @@ class TestRouterosApiInfoModule(ModuleTestCase):
                 '.id': '*4',
             },
         ])
+
     @patch('ansible_collections.community.routeros.plugins.modules.api_info.compose_api_path')
     def test_broken_api_filtered_uses_select(self, mock_compose_api_path):
         class FakeBrokenPath(object):
