@@ -981,3 +981,111 @@ class TestRouterosApiInfoModule(ModuleTestCase):
                 '.id': '*4',
             },
         ])
+    @patch('ansible_collections.community.routeros.plugins.modules.api_info.compose_api_path')
+    def test_broken_api_filtered_uses_select(self, mock_compose_api_path):
+        class FakeBrokenPath(object):
+            def __init__(self):
+                self.iter_calls = 0
+                self.select_calls = []
+
+            def __iter__(self):
+                self.iter_calls += 1
+                return iter([{
+                    '.id': '*1',
+                    'bridge': 'bridge1',
+                    'interface': 'ether2',
+                    'multicast-router': False,
+                    'running': True,
+                }])
+
+            def select(self, *keys):
+                self.select_calls.append(keys)
+                entry = {
+                    '.id': '*1',
+                    'bridge': 'bridge1',
+                    'interface': 'ether2',
+                    'multicast-router': 'temporary-query',
+                    'running': True,
+                }
+                key_set = set(keys)
+                return iter([dict((k, v) for k, v in entry.items() if k in key_set)])
+
+        fake_path = FakeBrokenPath()
+        mock_compose_api_path.return_value = fake_path
+
+        with self.assertRaises(AnsibleExitJson) as exc:
+            args = self.config_module_args.copy()
+            args.update({
+                'path': 'interface bridge port',
+                'handle_disabled': 'omit',
+                'hide_defaults': False,
+            })
+            with set_module_args(args):
+                self.module.main()
+
+        result = exc.exception.args[0]
+        self.assertEqual(result['changed'], False)
+        self.assertEqual(fake_path.iter_calls, 0)
+        self.assertEqual(len(fake_path.select_calls), 1)
+        self.assertIn('multicast-router', fake_path.select_calls[0])
+        self.assertEqual(result['result'], [{
+            '.id': '*1',
+            'bridge': 'bridge1',
+            'interface': 'ether2',
+            'multicast-router': 'temporary-query',
+        }])
+
+    @patch('ansible_collections.community.routeros.plugins.modules.api_info.compose_api_path')
+    def test_broken_api_unfiltered_two_pass(self, mock_compose_api_path):
+        class FakeBrokenPath(object):
+            def __init__(self):
+                self.iter_calls = 0
+                self.select_calls = []
+
+            def __iter__(self):
+                self.iter_calls += 1
+                return iter([{
+                    '.id': '*1',
+                    'bridge': 'bridge1',
+                    'interface': 'ether2',
+                    'multicast-router': False,
+                    'running': True,
+                }])
+
+            def select(self, *keys):
+                self.select_calls.append(keys)
+                entry = {
+                    '.id': '*1',
+                    'bridge': 'bridge1',
+                    'interface': 'ether2',
+                    'multicast-router': 'temporary-query',
+                    'running': True,
+                }
+                key_set = set(keys)
+                return iter([dict((k, v) for k, v in entry.items() if k in key_set)])
+
+        fake_path = FakeBrokenPath()
+        mock_compose_api_path.return_value = fake_path
+
+        with self.assertRaises(AnsibleExitJson) as exc:
+            args = self.config_module_args.copy()
+            args.update({
+                'path': 'interface bridge port',
+                'unfiltered': True,
+                'handle_disabled': 'omit',
+                'hide_defaults': False,
+            })
+            with set_module_args(args):
+                self.module.main()
+
+        result = exc.exception.args[0]
+        self.assertEqual(result['changed'], False)
+        self.assertEqual(fake_path.iter_calls, 1)
+        self.assertEqual(fake_path.select_calls, [('.id', 'bridge', 'interface', 'multicast-router', 'running')])
+        self.assertEqual(result['result'], [{
+            '.id': '*1',
+            'bridge': 'bridge1',
+            'interface': 'ether2',
+            'multicast-router': 'temporary-query',
+            'running': True,
+        }])
