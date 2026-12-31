@@ -136,3 +136,17 @@ SPLIT_PATHS = [
 def test_join_split_path(joined_input, split, joined_output):
     assert split_path(joined_input) == split
     assert join_path(split) == joined_output
+
+
+def test_broken_api_flag():
+    default_data = VersionedAPIData(fields={'a': KeyInfo()})
+    assert default_data.broken_api is False
+    assert default_data.specialize_for_version('7.25').broken_api is False
+    
+    broken_data = VersionedAPIData(fields={'a': KeyInfo()}, broken_api=True)
+    assert broken_data.broken_api is True
+    assert broken_data.specialize_for_version('7.25').broken_api is True
+    
+    bridge_port = PATHS[('interface', 'bridge', 'port')]
+    bridge_port.provide_version('7.25')
+    assert bridge_port.get_data().broken_api is True
