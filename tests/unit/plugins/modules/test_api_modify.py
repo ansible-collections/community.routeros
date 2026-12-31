@@ -2161,3 +2161,38 @@ class TestRouterosApiModifyModule(ModuleTestCase):
         self.assertEqual(result['changed'], False)
         self.assertEqual(result['old_data'], START_INTERFACE_GRE_OLD_DATA)
         self.assertEqual(result['new_data'], START_INTERFACE_GRE_OLD_DATA)
+
+    @patch('ansible_collections.community.routeros.plugins.modules.api_modify.compose_api_path',
+           new=create_fake_path(
+               ('interface', 'bridge', 'port'),
+               [
+                   {
+                       '.id': '*1',
+                       'bridge': 'bridge1',
+                       'interface': 'ether2',
+                       'multicast-router': 'temporary-query',
+                   },
+               ],
+               read_only=True,
+               unfiltered_overrides={'multicast-router': False},
+           ))
+    def test_interface_bridge_port_broken_api_idempotent(self):
+        with self.assertRaises(AnsibleExitJson) as exc:
+            args = self.config_module_args.copy()
+            args.update({
+                'path': 'interface bridge port',
+                'handle_entries_content': 'remove_as_much_as_possible',
+                'data': [
+                    {
+                        'bridge': 'bridge1',
+                        'interface': 'ether2',
+                    },
+                ],
+            })
+            with set_module_args(args):
+                self.module.main()
+
+        result = exc.exception.args[0]
+        self.assertEqual(result['changed'], False)
+        self.assertEqual(result['old_data'][0]['multicast-router'], 'temporary-query')
+        self.assertEqual(result['new_data'][0]['multicast-router'], 'temporary-query')
