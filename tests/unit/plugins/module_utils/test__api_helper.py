@@ -487,4 +487,3 @@ def test_read_api_path_broken_unfiltered_empty():
     assert result == []
     assert api_path.iter_calls == 1
     assert api_path.select_calls == []
-    
