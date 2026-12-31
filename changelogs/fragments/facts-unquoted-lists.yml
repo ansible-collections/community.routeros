@@ -1,0 +1,2 @@
+bugfixes:
+  - facts - no longer cut off unquoted values at the first comma or percent sign in the ``interfaces`` and ``routing`` subsets. For example, ``address-families=ip,l2vpn,vpnv4`` of a BGP peer was returned as ``ip`` (https://github.com/ansible-collections/community.routeros/pull/498).
