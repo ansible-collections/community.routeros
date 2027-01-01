@@ -74,7 +74,7 @@ options:
         path.
       - Example path V(ip address) and query V(.id address WHERE address == 1.1.1.3/32). will return only C(.id) and C(address)
         for items in V(ip address) path, where address is eq to 1.1.1.3/32.
-      - Example path V(interface) and query V(mtu name WHERE mut > 1400) will return only interfaces C(mtu,name) where mtu
+      - Example path V(interface) and query V(mtu name WHERE mtu > 1400) will return only interfaces C(mtu,name) where mtu
         is bigger than 1400.
       - Equivalent in RouterOS CLI C(/interface print where mtu > 1400).
     type: str
@@ -479,6 +479,9 @@ class ROS_api_module:
             if k == "id":
                 self.errors("'%s' must be '.id'" % k)
             keys[k] = Key(k)
+        if self.where and self.where[0] not in keys:
+            self.errors("WHERE attribute '%s' is not in query attributes: %s"
+                        % (self.where[0], list(keys)))
         try:
             if self.where:
                 if self.where[1] in ('==', 'eq'):
