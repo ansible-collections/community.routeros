@@ -1,0 +1,4 @@
+---
+bugfixes:
+  - api - fix crash when the attribute in ``WHERE`` is not one of the queried attributes
+    (https://github.com/ansible-collections/community.routeros/pull/499).

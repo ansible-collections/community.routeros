@@ -198,6 +198,18 @@ class TestRouterosApiModule(ModuleTestCase):
             {'.id': '*A1', 'name': 'dummy_bridge_A1'},
         ])
 
+    @patch('ansible_collections.community.routeros.plugins.modules.api.ROS_api_module.api_add_path', new=fake_ros_api.select_where)
+    def test_api_query_and_WHERE_attribute_not_in_query(self):
+        with self.assertRaises(AnsibleFailJson) as exc:
+            module_args = self.config_module_args.copy()
+            module_args['query'] = ".id name WHERE disabled == false"
+            with set_module_args(module_args):
+                self.module.main()
+
+        result = exc.exception.args[0]
+        self.assertEqual(result['failed'], True)
+        self.assertEqual(result['msg'], ["WHERE attribute 'disabled' is not in query attributes: ['.id', 'name']"])
+
     @patch('ansible_collections.community.routeros.plugins.modules.api.ROS_api_module.api_add_path', new=fake_ros_api)
     def test_api_extended_query(self):
         with self.assertRaises(AnsibleExitJson) as exc:
